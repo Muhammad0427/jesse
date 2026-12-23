@@ -1,4 +1,5 @@
-import { DEMO_USERS, SESSION_TIMEOUT_MS, signToken } from "./_auth.mjs";
+import { DEMO_USERS, SESSION_TIMEOUT_MS, signToken, verifyPassword } from "./_auth.mjs";
+import { findAddedUser } from "./_store.mjs";
 
 export const handler = async (event) => {
   if (event.httpMethod === "OPTIONS") {
@@ -30,8 +31,8 @@ export const handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: "Invalid request body" }) };
   }
 
-  const match = DEMO_USERS[email];
-  if (!match || match.password !== password) {
+  const match = DEMO_USERS[email] || (await findAddedUser(email));
+  if (!match || !verifyPassword(password, match.password)) {
     return { statusCode: 401, body: JSON.stringify({ error: "Invalid email or password. Please try again." }) };
   }
 

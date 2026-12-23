@@ -113,6 +113,7 @@ export default function LoginPage() {
               <div className="space-y-1 text-xs text-slate-500 font-mono">
                 <p>hospital@demo.com / demo1234</p>
                 <p>carrier@demo.com / demo1234</p>
+                <p>admin@demo.com / demo1234</p>
               </div>
             </div>
 
