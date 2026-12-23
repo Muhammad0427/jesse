@@ -11,7 +11,27 @@ const DEMO_USERS = {
     password: "demo1234",
     user: { email: "carrier@demo.com", name: "James Park, MD", role: "carrier", organization: "BlueCross UM Division" },
   },
+  "admin@demo.com": {
+    password: "demo1234",
+    user: { email: "admin@demo.com", name: "Alicia Moore", role: "admin", organization: "Medreview24 Admin" },
+  },
 };
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `scrypt:${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  if (stored.startsWith("scrypt:")) {
+    const [, salt, hash] = stored.split(":");
+    const hashBuf = Buffer.from(hash, "hex");
+    const testBuf = crypto.scryptSync(password, salt, 64);
+    return hashBuf.length === testBuf.length && crypto.timingSafeEqual(hashBuf, testBuf);
+  }
+  return password === stored;
+}
 
 function signToken(payload, secret) {
   const payloadStr = Buffer.from(JSON.stringify(payload)).toString("base64url");
@@ -39,4 +59,4 @@ function verifyToken(token, secret) {
   return payload;
 }
 
-export { DEMO_USERS, SESSION_TIMEOUT_MS, signToken, verifyToken };
+export { DEMO_USERS, SESSION_TIMEOUT_MS, signToken, verifyToken, hashPassword, verifyPassword };

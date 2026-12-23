@@ -150,7 +150,7 @@ export default function GetStartedPage() {
     <div className="min-h-[80vh] bg-slate-50 px-4 py-16">
       <div className="max-w-xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Find Your MedReview24 Plan</h1>
+          <h1 className="text-3xl font-bold text-slate-800 mb-2">Find Your Medreview24 Plan</h1>
           <p className="text-slate-500 text-sm">Answer a few questions and we&rsquo;ll recommend a tier and connect you with our team.</p>
         </div>
 

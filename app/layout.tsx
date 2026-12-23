@@ -5,7 +5,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
 export const metadata: Metadata = {
-  title: "MedReview24 — Utilization Management Review Platform",
+  title: "Medreview24 — Utilization Management Review Platform",
   description:
     "Clinical decision support for inpatient, SNF, and LTAC utilization management review — built for hospital UR teams and insurance carrier UM departments.",
 };

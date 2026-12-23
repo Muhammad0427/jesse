@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { loadSession, clearSession, getRemainingMs, AuthUser } from "@/lib/auth";
 import { FileText, Plus, Building2, ShieldCheck, Clock, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import AdminDashboard from "./AdminDashboard";
 
 const HOSPITAL_REVIEWS = [
   { id: "R-1001", patient: "J. Smith", type: "Inpatient", status: "Supports Admission", date: "2026-07-01", dos: "07/01/26" },
@@ -65,6 +66,10 @@ export default function DashboardPage() {
   );
 
   if (!user) return null;
+
+  if (user.role === "admin") {
+    return <AdminDashboard user={user} sessionWarning={sessionWarning} />;
+  }
 
   const isHospital = user.role === "hospital";
   const reviews = isHospital ? HOSPITAL_REVIEWS : CARRIER_REVIEWS;
