@@ -13,7 +13,7 @@ const DEMO_USERS = {
   },
   "admin@demo.com": {
     password: "demo1234",
-    user: { email: "admin@demo.com", name: "Alicia Moore", role: "admin", organization: "MedReview24 Admin" },
+    user: { email: "admin@demo.com", name: "Alicia Moore", role: "admin", organization: "Medreview24 Admin" },
   },
 };
 

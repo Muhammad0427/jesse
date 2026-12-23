@@ -49,7 +49,7 @@ const tiers = [
 const faqs = [
   {
     q: "Why isn't pricing per review or per click?",
-    a: "Charging per review creates an incentive to skip the tool on borderline cases — the opposite of what a UM workflow needs. Flat subscription pricing means your team can run every chart through MedReview24 without a usage disincentive.",
+    a: "Charging per review creates an incentive to skip the tool on borderline cases — the opposite of what a UM workflow needs. Flat subscription pricing means your team can run every chart through Medreview24 without a usage disincentive.",
   },
   {
     q: "How is carrier / payer UM pricing determined?",
