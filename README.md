@@ -22,20 +22,22 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Environment Variables
 
-The Netlify functions in `netlify/functions/` require these to be set (in the Netlify dashboard, or a local `.env` for `netlify dev`):
+The API routes in `app/api/` need these. Set them in Vercel under Settings → Environment Variables, or in `.env.local` for `npm run dev`, then redeploy:
 
 - `SESSION_SECRET` — random secret used to sign login session tokens. Generate one with `openssl rand -hex 32`.
-- `ANTHROPIC_API_KEY` — used by `netlify/functions/analyze.mjs` to call the Claude API for review generation.
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD` — the admin login. The password must be at least 12 characters, or admin login stays disabled.
+- `KV_REST_API_URL` and `KV_REST_API_TOKEN` — Redis storage for client accounts. Vercel sets these when you connect an Upstash Redis database from the project's Storage tab. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work.
+- `ANTHROPIC_API_KEY` — used by `/api/analyze` to generate reviews.
 
-Without `SESSION_SECRET`, `/login`, `/analyze`, and the admin endpoints all return `500`. Without `ANTHROPIC_API_KEY`, `/analyze` returns `500`.
+Admin login needs only the first three. Client logins and **Add Client** also need Redis.
 
 ## Admin Role & Client Accounts
 
-Logging in as `admin@demo.com` (see Demo Credentials on the login page) shows an admin dashboard with an **Add Client** button for provisioning new hospital/carrier client organizations and their first user account.
+Signing in with `ADMIN_EMAIL` shows an admin dashboard with an **Add Client** button, which creates a hospital or carrier organization and its first user account. There are no built-in demo accounts.
 
-- `netlify/functions/admin-add-client.mjs` (POST, admin-only) creates a client org + user.
-- `netlify/functions/admin-list-clients.mjs` (GET, admin-only) lists client orgs added so far.
-- New client accounts (and the demo accounts remain unchanged) are persisted in [Netlify Blobs](https://docs.netlify.com/blobs/overview/) via `netlify/functions/_store.mjs`. Netlify Blobs works automatically once deployed on Netlify — no extra credentials needed. To exercise these endpoints locally you need `netlify dev` (plain `next dev` has no Blobs context, so `/admin-add-client` and `/admin-list-clients` will 500 under it, same as `/login`/`/analyze` without `SESSION_SECRET`).
+- `POST /api/login` signs in an admin or client.
+- `GET /api/clients` and `POST /api/clients` (admin only) list and create client accounts.
+- `POST /api/analyze` (any signed-in user) generates a review.
 
 ## Learn More
 

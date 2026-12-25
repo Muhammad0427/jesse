@@ -18,7 +18,7 @@ interface StoredSession {
 }
 
 export async function loginWithApi(email: string, password: string): Promise<AuthUser> {
-  const res = await fetch("/.netlify/functions/login", {
+  const res = await fetch("/api/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),

@@ -237,7 +237,7 @@ export default function ReviewPage() {
         router.push("/login");
         return;
       }
-      const res = await fetch("/.netlify/functions/analyze", {
+      const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ note, reviewType }),
