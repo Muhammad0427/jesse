@@ -21,23 +21,24 @@ export default function Navbar() {
     router.push("/login");
   };
 
+  const publicLinks = [
+    { href: "/features", label: "Features" },
+    { href: "/solution", label: "Solution" },
+    { href: "/for-hospital", label: "For Hospitals" },
+    { href: "/insurance-companies", label: "Insurance Companies" },
+    { href: "/pricing", label: "Pricing" },
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
+  ];
   const links = user
     ? [
         { href: "/dashboard", label: "Dashboard" },
         { href: "/review", label: "New Review" },
-        { href: "/hospitals", label: "Hospitals" },
-        { href: "/carriers", label: "Carriers" },
         { href: "/pricing", label: "Pricing" },
         { href: "/about", label: "About" },
         { href: "/contact", label: "Contact" },
       ]
-    : [
-        { href: "/hospitals", label: "Hospitals" },
-        { href: "/carriers", label: "Carriers" },
-        { href: "/pricing", label: "Pricing" },
-        { href: "/about", label: "About" },
-        { href: "/contact", label: "Contact" },
-      ];
+    : publicLinks;
 
   return (
     <nav className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
@@ -48,7 +49,7 @@ export default function Navbar() {
             <span className="font-bold text-slate-800 text-lg tracking-tight">Medreview24</span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-5">
             {links.map((l) => (
               <Link
                 key={l.href}
@@ -83,20 +84,25 @@ export default function Navbar() {
                   href="/login"
                   className="text-sm font-medium text-slate-600 hover:text-blue-700"
                 >
-                  Sign In
+                  Login
                 </Link>
               </div>
             )}
           </div>
 
-          <button className="md:hidden p-2" onClick={() => setOpen(!open)}>
+          <button
+            className="lg:hidden p-2 text-slate-800"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="md:hidden bg-white border-t border-slate-100 px-4 py-4 space-y-3">
+        <div className="lg:hidden bg-white border-t border-slate-100 px-4 py-4 space-y-3">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -117,7 +123,7 @@ export default function Navbar() {
                 Get Started
               </Link>
               <Link href="/login" className="block text-sm font-medium text-slate-700" onClick={() => setOpen(false)}>
-                Sign In
+                Login
               </Link>
             </>
           )}

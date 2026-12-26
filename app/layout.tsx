@@ -3,9 +3,14 @@ import Script from "next/script";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Medreview24 — Utilization Management Review Platform",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Medreview24 — Medical Record Review for Utilization Management",
+    template: "%s | Medreview24",
+  },
   description:
     "Clinical decision support for inpatient, SNF, and LTAC utilization management review — built for hospital UR teams and insurance carrier UM departments.",
 };

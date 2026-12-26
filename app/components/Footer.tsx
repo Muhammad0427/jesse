@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Shield } from "lucide-react";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, FACEBOOK_URL, LINKEDIN_URL } from "@/lib/site";
 
 export default function Footer() {
   return (
@@ -14,12 +15,22 @@ export default function Footer() {
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               Clinical decision support for utilization management teams across hospital and payer organizations.
             </p>
+            <div className="mt-4 space-y-1 text-sm">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="block hover:text-white transition-colors">{CONTACT_EMAIL}</a>
+              <a href={CONTACT_PHONE_HREF} className="block hover:text-white transition-colors">{CONTACT_PHONE}</a>
+              <div className="flex gap-4 pt-2">
+                <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
+                <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Facebook</a>
+              </div>
+            </div>
           </div>
           <div>
             <h4 className="text-white font-semibold text-sm mb-3">Platform</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/hospitals" className="hover:text-white transition-colors">For Hospitals</Link></li>
-              <li><Link href="/carriers" className="hover:text-white transition-colors">For Carriers</Link></li>
+              <li><Link href="/features" className="hover:text-white transition-colors">Features</Link></li>
+              <li><Link href="/solution" className="hover:text-white transition-colors">Solution</Link></li>
+              <li><Link href="/for-hospital" className="hover:text-white transition-colors">For Hospitals</Link></li>
+              <li><Link href="/insurance-companies" className="hover:text-white transition-colors">Insurance Companies</Link></li>
               <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link></li>
               <li><Link href="/get-started" className="hover:text-white transition-colors">Get Started</Link></li>
               <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
@@ -29,10 +40,8 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-semibold text-sm mb-3">Legal</h4>
             <ul className="space-y-2 text-sm">
-              <li><span className="text-slate-500 cursor-default">Privacy Policy</span></li>
-              <li><span className="text-slate-500 cursor-default">Terms of Service</span></li>
-              <li><span className="text-slate-500 cursor-default">BAA Available</span></li>
-              <li><span className="text-slate-500 cursor-default">HIPAA Compliance</span></li>
+              <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms-and-condition" className="hover:text-white transition-colors">Terms and Conditions</Link></li>
             </ul>
           </div>
         </div>

@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Mail, Phone, Building2, ShieldCheck, Send, CheckCircle } from "lucide-react";
+import { sendMessage } from "@/lib/messages";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/site";
 
 type InquiryType = "hospital-demo" | "carrier-demo" | "access-request" | "support" | "other";
 
@@ -15,6 +17,7 @@ const inquiryLabels: Record<InquiryType, string> = {
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -30,9 +33,16 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setLoading(false);
-    setSubmitted(true);
+    setError("");
+    try {
+      const { inquiryType, ...fields } = form;
+      await sendMessage({ ...fields, topic: inquiryLabels[inquiryType] });
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Your message could not be sent.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -57,14 +67,14 @@ export default function ContactPage() {
                   <Mail className="text-blue-600 mt-0.5 flex-shrink-0" size={16} />
                   <div>
                     <div className="font-medium text-slate-800">Email</div>
-                    <div>admin@medreview24.com</div>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-blue-700">{CONTACT_EMAIL}</a>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 text-sm text-slate-600">
                   <Phone className="text-blue-600 mt-0.5 flex-shrink-0" size={16} />
                   <div>
                     <div className="font-medium text-slate-800">Phone</div>
-                    <div>(800) 555-0190</div>
+                    <a href={CONTACT_PHONE_HREF} className="hover:text-blue-700">{CONTACT_PHONE}</a>
                     <div className="text-xs text-slate-400">M–F, 8am–6pm ET</div>
                   </div>
                 </div>
@@ -102,8 +112,9 @@ export default function ContactPage() {
               <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 shadow p-8 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Full Name *</label>
+                    <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-1.5">Full Name *</label>
                     <input
+                      id="name"
                       required
                       type="text"
                       value={form.name}
@@ -113,8 +124,9 @@ export default function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Work Email *</label>
+                    <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">Work Email *</label>
                     <input
+                      id="email"
                       required
                       type="email"
                       value={form.email}
@@ -126,8 +138,9 @@ export default function ContactPage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Organization *</label>
+                    <label htmlFor="organization" className="block text-sm font-medium text-slate-700 mb-1.5">Organization *</label>
                     <input
+                      id="organization"
                       required
                       type="text"
                       value={form.organization}
@@ -137,8 +150,9 @@ export default function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Role / Title</label>
+                    <label htmlFor="role" className="block text-sm font-medium text-slate-700 mb-1.5">Role / Title</label>
                     <input
+                      id="role"
                       type="text"
                       value={form.role}
                       onChange={set("role")}
@@ -148,8 +162,9 @@ export default function ContactPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Inquiry Type *</label>
+                  <label htmlFor="inquiryType" className="block text-sm font-medium text-slate-700 mb-1.5">Inquiry Type *</label>
                   <select
+                      id="inquiryType"
                     required
                     value={form.inquiryType}
                     onChange={set("inquiryType")}
@@ -161,15 +176,23 @@ export default function ContactPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Message</label>
+                  <label htmlFor="message" className="block text-sm font-medium text-slate-700 mb-1.5">Message</label>
                   <textarea
+                      id="message"
                     rows={5}
                     value={form.message}
                     onChange={set("message")}
                     className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                     placeholder="Tell us about your UM review volume, current workflow, or specific questions…"
+                    maxLength={5000}
                   />
+                  <p className="text-xs text-slate-500 mt-1.5">Please don&rsquo;t include patient information.</p>
                 </div>
+                {error && (
+                  <p role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">
+                    {error}
+                  </p>
+                )}
                 <button
                   type="submit"
                   disabled={loading}
@@ -183,7 +206,7 @@ export default function ContactPage() {
                   {loading ? "Sending…" : "Send Message"}
                 </button>
                 <p className="text-xs text-slate-400 text-center">
-                  We typically respond within one business day. For urgent support, email admin@medreview24.com directly.
+                  We typically respond within one business day. For urgent support, email {CONTACT_EMAIL} directly.
                 </p>
               </form>
             )}

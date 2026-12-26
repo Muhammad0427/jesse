@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { Shield, Award, Users, BookOpen, CheckCircle } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "About Us",
+  description: "Why Medreview24 exists, and how it supports hospital and payer utilization management teams.",
+  alternates: { canonical: "/about" },
+};
 
 const values = [
   {

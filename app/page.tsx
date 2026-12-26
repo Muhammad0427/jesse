@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Clock, FileText, ShieldCheck, Users, Building2 } from "lucide-react";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const problems = [
   "Charts reviewed hours or days after admission — jeopardizing same-day concurrent review",
@@ -88,13 +93,13 @@ export default function HomePage() {
               Sign In to Platform <ArrowRight size={16} />
             </Link>
             <Link
-              href="/hospitals"
+              href="/for-hospital"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg border border-white/20 transition-colors"
             >
               For Hospitals
             </Link>
             <Link
-              href="/carriers"
+              href="/insurance-companies"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg border border-white/20 transition-colors"
             >
               For Carriers
@@ -153,7 +158,7 @@ export default function HomePage() {
               support, and LTAC criteria analysis before the payor calls.
             </p>
             <Link
-              href="/hospitals"
+              href="/for-hospital"
               className="inline-flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors"
             >
               Learn More <ArrowRight size={14} />
@@ -167,7 +172,7 @@ export default function HomePage() {
               review turnaround and build a defensible audit trail.
             </p>
             <Link
-              href="/carriers"
+              href="/insurance-companies"
               className="inline-flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors"
             >
               Learn More <ArrowRight size={14} />

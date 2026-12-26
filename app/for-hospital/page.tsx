@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Clock, CheckCircle, ArrowRight, FileText, Users, Activity } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Medical Record Review for Hospitals",
+  description: "Same-day utilization review support for hospital case management and UR teams, covering inpatient, SNF, and LTAC.",
+  alternates: { canonical: "/for-hospital" },
+};
 
 const steps = [
   { n: "01", title: "Paste or upload the chart", body: "Copy the admission note, progress notes, vitals, and labs directly into the review workspace." },

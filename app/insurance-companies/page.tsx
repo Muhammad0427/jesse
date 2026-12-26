@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, BarChart3, Clock, FileText, CheckCircle, ArrowRight, Scale } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Medical Record Review for Insurance Companies",
+  description: "Structured clinical summaries and consistent review support for insurance carrier UM departments.",
+  alternates: { canonical: "/insurance-companies" },
+};
 
 const benefits = [
   {
