@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Inter and Plus Jakarta Sans.
 
 ## Environment Variables
 
@@ -26,10 +26,10 @@ The API routes in `app/api/` need these. Set them in Vercel under Settings → E
 
 - `SESSION_SECRET` — random secret used to sign login session tokens. Generate one with `openssl rand -hex 32`.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD` — the admin login. The password must be at least 12 characters, or admin login stays disabled.
-- `KV_REST_API_URL` and `KV_REST_API_TOKEN` — Redis storage for client accounts. Vercel sets these when you connect an Upstash Redis database from the project's Storage tab. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work.
+- `KV_REST_API_URL` and `KV_REST_API_TOKEN` — Redis storage for client accounts and website messages. Vercel sets these when you connect an Upstash Redis database from the project's Storage tab. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work.
 - `ANTHROPIC_API_KEY` — used by `/api/analyze` to generate reviews.
 
-Admin login needs only the first three. Client logins and **Add Client** also need Redis.
+Admin login needs only the first three. Client logins, **Add Client** and the website forms also need Redis.
 
 ## Admin Role & Client Accounts
 
@@ -37,6 +37,7 @@ Signing in with `ADMIN_EMAIL` shows an admin dashboard with an **Add Client** bu
 
 - `POST /api/login` signs in an admin or client.
 - `GET /api/clients` and `POST /api/clients` (admin only) list and create client accounts.
+- `POST /api/contact` (public, rate limited) stores messages from the contact and Get Started forms. `GET /api/contact` (admin only) lists them; the admin dashboard shows them under **Website Messages**.
 - `POST /api/analyze` (any signed-in user) generates a review.
 
 ## Learn More

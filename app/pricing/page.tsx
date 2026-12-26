@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Building2, ShieldCheck, HelpCircle } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: "Medreview24 plans for hospitals, health systems, and insurance carriers.",
+  alternates: { canonical: "/pricing" },
+};
 
 const tiers = [
   {

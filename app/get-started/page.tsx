@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Building2, ShieldCheck, ArrowRight, ArrowLeft, CheckCircle, Send, Loader2, Sparkles,
 } from "lucide-react";
+import { sendMessage } from "@/lib/messages";
 
 type OrgType = "hospital" | "carrier";
 type BedCount = "under150" | "150to400" | "400plus";
@@ -68,12 +69,35 @@ function getRecommendation(form: FormData) {
   };
 }
 
+const BED_LABELS: Record<BedCount, string> = {
+  under150: "Under 150 beds",
+  "150to400": "150–400 beds",
+  "400plus": "400+ beds or multiple facilities",
+};
+const VOLUME_LABELS: Record<Volume, string> = {
+  under500: "Under 500 reviews / month",
+  "500to2000": "500–2,000 reviews / month",
+  "2000plus": "2,000+ reviews / month",
+};
+
+function describeAnswers(form: FormData) {
+  const isCarrier = form.orgType === "carrier";
+  const size = isCarrier ? form.volume && VOLUME_LABELS[form.volume] : form.bedCount && BED_LABELS[form.bedCount];
+  return [
+    `Organization type: ${isCarrier ? "Carrier / Payer" : "Hospital / Health System"}`,
+    `Size: ${size}`,
+    `Recommended plan: ${getRecommendation(form).tier}`,
+    ...form.painPoints.map((point) => `Challenge: ${point}`),
+  ].join("\n");
+}
+
 const TOTAL_STEPS = 4;
 
 export default function GetStartedPage() {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>(initialForm);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const set = <K extends keyof FormData>(key: K, value: FormData[K]) =>
@@ -101,9 +125,16 @@ export default function GetStartedPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 900));
-    setSubmitting(false);
-    setSubmitted(true);
+    setError("");
+    try {
+      const { name, email, organization, role } = form;
+      await sendMessage({ name, email, organization, role, topic: "Get Started", message: describeAnswers(form) });
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Your request could not be sent.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -283,6 +314,7 @@ export default function GetStartedPage() {
                     required
                     type="text"
                     placeholder="Full name"
+                    aria-label="Full name"
                     value={form.name}
                     onChange={(e) => set("name", e.target.value)}
                     className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -291,6 +323,7 @@ export default function GetStartedPage() {
                     required
                     type="email"
                     placeholder="Work email"
+                    aria-label="Work email"
                     value={form.email}
                     onChange={(e) => set("email", e.target.value)}
                     className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -301,6 +334,7 @@ export default function GetStartedPage() {
                     required
                     type="text"
                     placeholder="Organization"
+                    aria-label="Organization"
                     value={form.organization}
                     onChange={(e) => set("organization", e.target.value)}
                     className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -308,12 +342,18 @@ export default function GetStartedPage() {
                   <input
                     type="text"
                     placeholder="Role / title"
+                    aria-label="Role / title"
                     value={form.role}
                     onChange={(e) => set("role", e.target.value)}
                     className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
+              {error && (
+                <p role="alert" className="mt-4 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">
+                  {error}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={submitting}

@@ -1,9 +1,12 @@
 import crypto from "crypto";
 import type { AuthUser } from "@/lib/auth";
+import type { ContactMessage, MessageInput } from "@/lib/messages";
 
 // One Redis hash: contact email -> account. Keeping the client and its login in
 // a single field lets HSETNX create both atomically.
 const ACCOUNTS_KEY = "medreview24:accounts";
+const MESSAGES_KEY = "medreview24:messages";
+const MESSAGES_SHOWN = 200;
 
 export interface ClientRecord {
   id: string;
@@ -68,4 +71,30 @@ export async function addClient(
   const account: Account = { client, passwordHash };
   const created = await redis<number>("HSETNX", ACCOUNTS_KEY, client.contactEmail, JSON.stringify(account));
   return created === 1 ? client : null;
+}
+
+/** Counts an attempt against the hourly limits; false once a sender (or the whole form) is over. */
+export async function allowMessage(ip: string): Promise<boolean> {
+  const sender = crypto.createHash("sha256").update(ip).digest("hex");
+  const limits: [key: string, max: number][] = [
+    [`${MESSAGES_KEY}:rate:${sender}`, 5],
+    [`${MESSAGES_KEY}:rate:all`, 100],
+  ];
+  for (const [key, max] of limits) {
+    const count = await redis<number>("INCR", key);
+    await redis("EXPIRE", key, "3600", "NX");
+    if (count > max) return false;
+  }
+  return true;
+}
+
+export async function addMessage(input: MessageInput): Promise<void> {
+  const message: ContactMessage = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...input };
+  await redis("LPUSH", MESSAGES_KEY, JSON.stringify(message));
+}
+
+/** Newest first. */
+export async function listMessages(): Promise<ContactMessage[]> {
+  const raw = await redis<string[]>("LRANGE", MESSAGES_KEY, "0", String(MESSAGES_SHOWN - 1));
+  return raw.map((m) => JSON.parse(m) as ContactMessage);
 }

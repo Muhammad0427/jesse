@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AuthUser, getToken } from "@/lib/auth";
+import MessagesPanel from "./MessagesPanel";
 import { Plus, Building2, ShieldCheck, Loader2, AlertCircle, X } from "lucide-react";
 
 interface ClientRecord {
@@ -126,6 +127,8 @@ export default function AdminDashboard({ user, sessionWarning }: { user: AuthUse
           </div>
         )}
       </div>
+
+      <MessagesPanel />
 
       {modalOpen && (
         <AddClientModal
