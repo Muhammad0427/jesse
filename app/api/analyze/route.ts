@@ -1,51 +1,22 @@
-import { verifyToken } from "./_auth.mjs";
+import { errorResponse, requireSession } from "@/lib/server/auth";
 
-export const handler = async (event) => {
-  if (event.httpMethod === "OPTIONS") {
-    return {
-      statusCode: 200,
-      headers: {
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization",
-      },
-      body: "",
-    };
-  }
+export const maxDuration = 60;
 
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
-  }
+export async function POST(request: Request) {
+  const session = requireSession(request);
+  if (session instanceof Response) return session;
 
-  const sessionSecret = process.env.SESSION_SECRET;
-  if (!sessionSecret) {
-    return { statusCode: 500, body: JSON.stringify({ error: "Session secret not configured" }) };
-  }
-
-  const authHeader = event.headers.authorization || event.headers.Authorization || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!verifyToken(token, sessionSecret)) {
-    return { statusCode: 401, body: JSON.stringify({ error: "Unauthorized. Please sign in again." }) };
-  }
-
-  let note, reviewType;
-  try {
-    const body = JSON.parse(event.body || "{}");
-    note = body.note;
-    reviewType = body.reviewType;
-  } catch {
-    return { statusCode: 400, body: JSON.stringify({ error: "Invalid request body" }) };
-  }
-
-  if (!note || !reviewType) {
-    return { statusCode: 400, body: JSON.stringify({ error: "Missing note or reviewType" }) };
+  const body = await request.json().catch(() => null);
+  const note = body?.note;
+  const reviewType = body?.reviewType;
+  if (typeof note !== "string" || typeof reviewType !== "string" || !note || !reviewType) {
+    return errorResponse(400, "Missing note or reviewType");
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    return { statusCode: 500, body: JSON.stringify({ error: "API key not configured" }) };
-  }
+  if (!apiKey) return errorResponse(500, "API key not configured");
 
-  const typeFields = {
+  const typeFields: Record<string, string> = {
     inpatient: '"Day-One Reasoning": "...", "Day-Two Reasoning": "...", "Admitting Diagnosis": "...", "Criteria Framework": "..."',
     snf: '"Functional Status at Discharge": "...", "Skilled Need Identified": "...", "Prior Level of Function": "...", "Rehab Potential": "..."',
     ltac: '"Intensity of Service": "...", "Expected LOS": "...", "Medical Complexity": "...", "Ventilator Dependency": "..."',
@@ -71,7 +42,7 @@ export const handler = async (event) => {
     if (!res.ok) {
       const errText = await res.text();
       console.error("Anthropic API error:", errText);
-      return { statusCode: 502, body: JSON.stringify({ error: "AI service error: " + errText }) };
+      return errorResponse(502, "AI service error: " + errText);
     }
 
     const data = await res.json();
@@ -80,16 +51,9 @@ export const handler = async (event) => {
     const cleaned = text.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "").trim();
     const result = JSON.parse(cleaned);
 
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(result),
-    };
+    return Response.json(result);
   } catch (err) {
     console.error("Function error:", err);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: "Analysis failed: " + (err.message || "Unknown error") }),
-    };
+    return errorResponse(500, "Analysis failed: " + (err instanceof Error ? err.message : "Unknown error"));
   }
-};
+}

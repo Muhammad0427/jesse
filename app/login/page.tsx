@@ -107,16 +107,6 @@ export default function LoginPage() {
               </button>
             </form>
 
-            {/* Demo credentials helper */}
-            <div className="mt-6 bg-slate-50 rounded-lg border border-slate-200 p-4">
-              <p className="text-xs font-semibold text-slate-600 mb-2">Demo Credentials</p>
-              <div className="space-y-1 text-xs text-slate-500 font-mono">
-                <p>hospital@demo.com / demo1234</p>
-                <p>carrier@demo.com / demo1234</p>
-                <p>admin@demo.com / demo1234</p>
-              </div>
-            </div>
-
             <p className="text-xs text-slate-400 text-center mt-5">
               Need access?{" "}
               <Link href="/contact" className="text-blue-600 hover:underline">

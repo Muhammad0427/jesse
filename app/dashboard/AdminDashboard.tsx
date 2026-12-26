@@ -23,7 +23,7 @@ export default function AdminDashboard({ user, sessionWarning }: { user: AuthUse
     setListError("");
     try {
       const token = getToken();
-      const res = await fetch("/.netlify/functions/admin-list-clients", {
+      const res = await fetch("/api/clients", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -155,7 +155,7 @@ function AddClientModal({ onClose, onCreated }: { onClose: () => void; onCreated
     setSubmitting(true);
     try {
       const token = getToken();
-      const res = await fetch("/.netlify/functions/admin-add-client", {
+      const res = await fetch("/api/clients", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ organizationName, orgType, contactName, contactEmail, password }),
