@@ -658,7 +658,7 @@ export default function HomePage() {
             </h2>
             <p className="text-sm text-gray-500 leading-relaxed max-w-2xl mx-auto">
               <Link href="/about" className="text-[#3B82F6] hover:underline font-medium">
-                Medreview24UR’s
+                MedReview24’s
               </Link>{" "}
               software is used by organizations with large-scale clinical and administrative review processes.
             </p>

@@ -211,7 +211,7 @@ export default function ForHospitalPage() {
             </h2>
             <p className="text-[#666666] text-sm md:text-base max-w-4xl mx-auto leading-relaxed">
               <Link href="/" className="text-[#3B82F6] hover:underline font-medium">
-                MedReview24UR
+                MedReview24
               </Link>{" "}
               offers a new hospital documentation automation tool for 21st-century utilization management and
               clinical documentation processes. This tool leverages AI accuracy with compliance-driven
@@ -461,7 +461,7 @@ export default function ForHospitalPage() {
             <div className="bg-[#F0F9FF] border-2 border-[#E0F2FE] rounded-3xl p-8 relative group transition-all duration-300 hover:border-blue-200 hover:shadow-xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#E0F2FE] text-[#1A6FD4] rounded-full text-xs font-bold uppercase tracking-wider mb-6">
                 <Check size={14} />
-                MedReview24UR AI-Driven Workflow
+                MedReview24 AI-Driven Workflow
               </div>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3 group/item">
@@ -599,7 +599,7 @@ export default function ForHospitalPage() {
               </h2>
               <div className="space-y-4 text-gray-600 text-base md:text-lg leading-relaxed">
                 <p>
-                  Built to support controlled healthcare settings, MedReview24UR provides a high level of
+                  Built to support controlled healthcare settings, MedReview24 provides a high level of
                   compliance with clinical documentation and protects sensitive patient information with
                   secure and audit-ready architecture.
                 </p>

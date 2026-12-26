@@ -373,7 +373,7 @@ export default function SolutionPage() {
             <h2 className="text-3xl md:text-4xl font-extrabold text-[#1E293B] mb-4 leading-tight">
               {" "}
               {"Why Select "}
-              <span className="text-primary">{"MedReview24UR "}</span>
+              <span className="text-primary">{"MedReview24 "}</span>
               {" as a solution "}
               <br />
               {" to Advanced Utilization Management Solutions"}
@@ -382,7 +382,7 @@ export default function SolutionPage() {
               Hospital and insurance company clinical teams are often overwhelmed with a deluge of clinical
               information, resulting in delays, burnout and poor utilization management.{" "}
               <Link href="/" className="text-[#3B82F6] hover:underline font-medium">
-                Medreview24UR
+                MedReview24
               </Link>{" "}
               leverages smart automation to automate clinical decision-making and manual tasks in workflows.
             </p>

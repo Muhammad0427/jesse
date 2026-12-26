@@ -77,7 +77,7 @@ export default function FeaturesPage() {
               </h1>
               <p className="text-base sm:text-lg md:text-xl text-black mb-5 max-w-xl mx-auto lg:mx-0 leading-relaxed">
                 Leverage the power of advanced NLP, OCR, and LLM pipelines to unlock the true potential of AI
-                in medical records retrieval. MedReview24UR transforms the complex landscape of clinical data
+                in medical records retrieval. MedReview24 transforms the complex landscape of clinical data
                 into structured intelligence, streamlining processes, enhancing precision, and empowering
                 real-time, data-driven decisions in healthcare systems.
               </p>
@@ -104,7 +104,7 @@ export default function FeaturesPage() {
             </h2>
             <p className="text-[#666666] text-sm md:text-base max-w-4xl mx-auto leading-relaxed">
               <Link href="/" className="text-primary hover:underline font-bold">
-                MedReview24UR
+                MedReview24
               </Link>{" "}
               delivers deep technical functionality built on a scalable AI architecture. Every capability is
               designed for precision, speed and conformance.

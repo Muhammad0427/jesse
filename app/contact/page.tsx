@@ -6,17 +6,17 @@ import ContactSection from "../components/ContactSection";
 import FaqSection from "../components/FaqSection";
 
 export const metadata: Metadata = {
-  title: { absolute: "Contact MedReview24UR | Talk to Our AI Experts" },
+  title: { absolute: "Contact MedReview24 | Talk to Our AI Experts" },
   description:
-    "Contact MedReview24UR to request a personalized demo and discover how our AI-powered medical review and utilization management platform works.",
+    "Contact MedReview24 to request a personalized demo and discover how our AI-powered medical review and utilization management platform works.",
   alternates: { canonical: "/contact" },
 };
 
 const faqs = [
   {
-    question: "How does medreview24UR work?",
+    question: "How does MedReview24 work?",
     answer:
-      "medreview24UR uses advanced AI to process unstructured medical records, extracting key clinical data and generating concise, actionable summaries for medical reviewers.",
+      "MedReview24 uses advanced AI to process unstructured medical records, extracting key clinical data and generating concise, actionable summaries for medical reviewers.",
   },
   {
     question: "How fast is the processing time?",
@@ -24,9 +24,9 @@ const faqs = [
       "Our AI can process and summarize hundreds of pages of medical records in seconds, significantly reducing the manual effort required for complex medical reviews.",
   },
   {
-    question: "Can I integrate medreview24UR with my existing systems?",
+    question: "Can I integrate MedReview24 with my existing systems?",
     answer:
-      "Yes, medreview24UR is built with API-first architecture, allowing seamless integration with EHRs, case management systems, and other healthcare IT infrastructure.",
+      "Yes, MedReview24 is built with API-first architecture, allowing seamless integration with EHRs, case management systems, and other healthcare IT infrastructure.",
   },
   {
     question: "What support options are available?",
@@ -36,7 +36,7 @@ const faqs = [
   {
     question: "Do you offer a free trial?",
     answer:
-      "Yes, we offer custom-tailored pilot programs for organizations to experience the power of medreview24UR with their own data before committing to a full rollout.",
+      "Yes, we offer custom-tailored pilot programs for organizations to experience the power of MedReview24 with their own data before committing to a full rollout.",
   },
 ];
 
@@ -60,7 +60,7 @@ export default function ContactPage() {
             <div className="flex flex-col gap-6">
               <h1 className="text-4xl md:text-[56px] font-sans font-extrabold text-[#1E293B] leading-tight tracking-tight font-sans">
                 {"Get in Touch with "}
-                <span className="text-primary">Medreview24UR</span>
+                <span className="text-primary">MedReview24</span>
               </h1>
               <p className="text-gray-500 text-lg md:text-xl font-sans max-w-2xl mx-auto font-medium leading-relaxed">
                 {
@@ -118,7 +118,7 @@ export default function ContactPage() {
               <div className="flex flex-col gap-4">
                 <h3 className="text-2xl font-bold font-sans">Request a Demo</h3>
                 <p className="text-white/90 text-[15px] leading-relaxed font-sans font-medium">
-                  See medreview24UR in action with a personalized walkthrough tailored to your workflow.
+                  See MedReview24 in action with a personalized walkthrough tailored to your workflow.
                 </p>
               </div>
               <Link
@@ -136,7 +136,7 @@ export default function ContactPage() {
               <div className="flex flex-col gap-4">
                 <h3 className="text-2xl font-bold font-sans">Sales Inquiry</h3>
                 <p className="text-white/90 text-[15px] leading-relaxed font-sans font-medium">
-                  {"Get custom pricing and learn how medreview24UR fits your organization's needs."}
+                  {"Get custom pricing and learn how MedReview24 fits your organization's needs."}
                 </p>
               </div>
               <Link

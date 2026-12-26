@@ -12,8 +12,8 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MedReview24UR",
-    template: "%s | MedReview24UR",
+    default: "MedReview24",
+    template: "%s | MedReview24",
   },
   description:
     "Clinical decision support for inpatient, SNF, and LTAC utilization management review — built for hospital UR teams and insurance carrier UM departments.",

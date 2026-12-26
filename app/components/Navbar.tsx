@@ -46,12 +46,12 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-20">
           <Link href={user ? "/dashboard" : "/"} className="flex-shrink-0">
             <Image
-              src="/images/logo.png"
-              alt="MedReview24UR"
-              width={240}
+              src="/images/medreview24-logo.png"
+              alt="MedReview24"
+              width={196}
               height={41}
               priority
-              className="w-48 sm:w-60 h-auto"
+              className="w-40 sm:w-49 h-auto"
             />
           </Link>
 

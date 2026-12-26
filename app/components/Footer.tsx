@@ -51,10 +51,10 @@ export default function Footer() {
         <div className="py-12 md:py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           <div>
             <Link href="/" className="inline-block mb-4">
-              <Image src="/images/logo-light.png" alt="MedReview24UR" width={256} height={44} />
+              <Image src="/images/medreview24-logo-light.png" alt="MedReview24" width={211} height={44} />
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-5 max-w-xs">
-              MedReview24UR is a technology company dedicated to revolutionising utilization management for
+              MedReview24 is a technology company dedicated to revolutionising utilization management for
               hospitals and insurers.
             </p>
             <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export default function Footer() {
 
         <div className="border-t border-[#1E293B] py-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-400">
-            © {new Date().getFullYear()} MedReview24UR. All rights reserved.
+            © {new Date().getFullYear()} MedReview24. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <Link
