@@ -1,24 +1,19 @@
 import crypto from "crypto";
 import type { AuthUser } from "@/lib/auth";
+import type { ClientRecord, ClientUser, ClientWithUsers } from "@/lib/clients";
 import type { ContactMessage, MessageInput } from "@/lib/messages";
 
-// One Redis hash: contact email -> account. Keeping the client and its login in
-// a single field lets HSETNX create both atomically.
+// One Redis hash: login email -> account. Keeping the client and its first login
+// in a single field lets HSETNX create both atomically, and one hash for every
+// login keeps emails unique across clients.
 const ACCOUNTS_KEY = "medreview24:accounts";
 const MESSAGES_KEY = "medreview24:messages";
 const MESSAGES_SHOWN = 200;
 
-export interface ClientRecord {
-  id: string;
-  organizationName: string;
-  orgType: "hospital" | "carrier";
-  contactName: string;
-  contactEmail: string;
-  createdAt: string;
-}
-
 interface Account {
   client: ClientRecord;
+  /** Set for additional users; the primary contact's account has none. */
+  user?: ClientUser;
   passwordHash: string;
 }
 
@@ -40,21 +35,28 @@ async function redis<T>(...command: string[]): Promise<T> {
   return (await res.json()).result as T;
 }
 
-export async function listClients(): Promise<ClientRecord[]> {
-  const accounts = await redis<string[]>("HVALS", ACCOUNTS_KEY);
+/** Newest client first; each client's additional users oldest first. */
+export async function listClients(): Promise<ClientWithUsers[]> {
+  const accounts = (await redis<string[]>("HVALS", ACCOUNTS_KEY)).map((raw) => JSON.parse(raw) as Account);
   return accounts
-    .map((raw) => (JSON.parse(raw) as Account).client)
+    .filter((account) => !account.user)
+    .map(({ client }) => ({
+      ...client,
+      users: accounts
+        .flatMap((account) => (account.user && account.client.id === client.id ? [account.user] : []))
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function findUser(email: string): Promise<{ user: AuthUser; passwordHash: string } | null> {
   const raw = await redis<string | null>("HGET", ACCOUNTS_KEY, email);
   if (!raw) return null;
-  const { client, passwordHash } = JSON.parse(raw) as Account;
+  const { client, user, passwordHash } = JSON.parse(raw) as Account;
   return {
     user: {
-      email: client.contactEmail,
-      name: client.contactName,
+      email: user?.email ?? client.contactEmail,
+      name: user?.name ?? client.contactName,
       role: client.orgType,
       organization: client.organizationName,
     },
@@ -71,6 +73,19 @@ export async function addClient(
   const account: Account = { client, passwordHash };
   const created = await redis<number>("HSETNX", ACCOUNTS_KEY, client.contactEmail, JSON.stringify(account));
   return created === 1 ? client : null;
+}
+
+/** Returns null if the email already has an account. */
+export async function addClientUser(
+  { id, organizationName, orgType, contactName, contactEmail, createdAt }: ClientRecord,
+  details: Omit<ClientUser, "createdAt">,
+  passwordHash: string,
+): Promise<ClientUser | null> {
+  const user: ClientUser = { ...details, createdAt: new Date().toISOString() };
+  const client: ClientRecord = { id, organizationName, orgType, contactName, contactEmail, createdAt };
+  const account: Account = { client, user, passwordHash };
+  const created = await redis<number>("HSETNX", ACCOUNTS_KEY, user.email, JSON.stringify(account));
+  return created === 1 ? user : null;
 }
 
 /** Counts an attempt against the hourly limits; false once a sender (or the whole form) is over. */
