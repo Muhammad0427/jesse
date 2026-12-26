@@ -1,10 +1,6 @@
-import { errorResponse, getAdmin, hashPassword, requireSession } from "@/lib/server/auth";
-import { StoreNotConfiguredError, addClient, listClients } from "@/lib/server/store";
-
-function storeError(err: unknown, message: string) {
-  console.error("clients error:", err);
-  return errorResponse(500, err instanceof StoreNotConfiguredError ? "Account storage not configured" : message);
-}
+import { errorResponse, hashPassword, requireSession } from "@/lib/server/auth";
+import { isAdminEmail, loginProblem, storeError, text } from "@/lib/server/clientRequests";
+import { addClient, listClients } from "@/lib/server/store";
 
 export async function GET(request: Request) {
   const session = requireSession(request, "admin");
@@ -24,7 +20,6 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return errorResponse(400, "Invalid request body");
 
-  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const organizationName = text(body.organizationName);
   const contactName = text(body.contactName);
   const contactEmail = text(body.contactEmail).toLowerCase();
@@ -37,20 +32,16 @@ export async function POST(request: Request) {
   if (orgType !== "hospital" && orgType !== "carrier") {
     return errorResponse(400, "Organization type must be hospital or carrier.");
   }
-  if (!/^\S+@\S+\.\S+$/.test(contactEmail)) {
-    return errorResponse(400, "Enter a valid contact email.");
-  }
-  if (password.length < 8) {
-    return errorResponse(400, "Password must be at least 8 characters.");
-  }
+  const problem = loginProblem(contactEmail, password);
+  if (problem) return errorResponse(400, problem);
 
   try {
     const client =
-      contactEmail === getAdmin()?.user.email
+      isAdminEmail(contactEmail)
         ? null
         : await addClient({ organizationName, orgType, contactName, contactEmail }, hashPassword(password));
     if (!client) return errorResponse(409, "That email is already in use.");
-    return Response.json({ client }, { status: 201 });
+    return Response.json({ client: { ...client, users: [] } }, { status: 201 });
   } catch (err) {
     return storeError(err, "Failed to add client.");
   }

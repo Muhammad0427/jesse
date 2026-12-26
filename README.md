@@ -37,6 +37,7 @@ Signing in with `ADMIN_EMAIL` shows an admin dashboard with an **Add Client** bu
 
 - `POST /api/login` signs in an admin or client.
 - `GET /api/clients` and `POST /api/clients` (admin only) list and create client accounts.
+- `POST /api/clients/{id}/users` (admin only) adds another login to a client. Every login has its own email and password and shares the client's organization.
 - `POST /api/contact` (public, rate limited) stores messages from the contact and Get Started forms. `GET /api/contact` (admin only) lists them; the admin dashboard shows them under **Website Messages**.
 - `POST /api/analyze` (any signed-in user) generates a review.
 
