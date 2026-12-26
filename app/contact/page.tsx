@@ -1,218 +1,175 @@
-"use client";
-import { useState } from "react";
-import { Mail, Phone, Building2, ShieldCheck, Send, CheckCircle } from "lucide-react";
-import { sendMessage } from "@/lib/messages";
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/site";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Calendar, DollarSign, Headphones, LifeBuoy, Mail, MessageSquare } from "lucide-react";
+import ContactSection from "../components/ContactSection";
+import FaqSection from "../components/FaqSection";
 
-type InquiryType = "hospital-demo" | "carrier-demo" | "access-request" | "support" | "other";
-
-const inquiryLabels: Record<InquiryType, string> = {
-  "hospital-demo": "Hospital / UR Team Demo",
-  "carrier-demo": "Carrier / UM Department Demo",
-  "access-request": "Platform Access Request",
-  support: "Technical Support",
-  other: "General Inquiry",
+export const metadata: Metadata = {
+  title: { absolute: "Contact MedReview24UR | Talk to Our AI Experts" },
+  description:
+    "Contact MedReview24UR to request a personalized demo and discover how our AI-powered medical review and utilization management platform works.",
+  alternates: { canonical: "/contact" },
 };
 
+const faqs = [
+  {
+    question: "How does medreview24UR work?",
+    answer:
+      "medreview24UR uses advanced AI to process unstructured medical records, extracting key clinical data and generating concise, actionable summaries for medical reviewers.",
+  },
+  {
+    question: "How fast is the processing time?",
+    answer:
+      "Our AI can process and summarize hundreds of pages of medical records in seconds, significantly reducing the manual effort required for complex medical reviews.",
+  },
+  {
+    question: "Can I integrate medreview24UR with my existing systems?",
+    answer:
+      "Yes, medreview24UR is built with API-first architecture, allowing seamless integration with EHRs, case management systems, and other healthcare IT infrastructure.",
+  },
+  {
+    question: "What support options are available?",
+    answer:
+      "We offer 24/7 technical support, dedicated account managers for enterprise clients, and a comprehensive knowledge base to ensure your team's success.",
+  },
+  {
+    question: "Do you offer a free trial?",
+    answer:
+      "Yes, we offer custom-tailored pilot programs for organizations to experience the power of medreview24UR with their own data before committing to a full rollout.",
+  },
+];
+
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    organization: "",
-    role: "",
-    inquiryType: "hospital-demo" as InquiryType,
-    message: "",
-  });
-
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-    setForm((prev) => ({ ...prev, [k]: e.target.value }));
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      const { inquiryType, ...fields } = form;
-      await sendMessage({ ...fields, topic: inquiryLabels[inquiryType] });
-      setSubmitted(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Your message could not be sent.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <>
-      <section className="bg-slate-800 py-16 text-white text-center">
-        <div className="max-w-2xl mx-auto px-4">
-          <h1 className="text-3xl font-bold mb-3">Contact Medreview24</h1>
-          <p className="text-slate-300">
-            Request a demo, ask about platform access, or reach out with questions about our clinical UM review platform.
-          </p>
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0">
+          <Image
+            src="/images/contactbanner.webp"
+            alt="Contact Hero Banner"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-white/10" />
         </div>
-      </section>
-
-      <section className="py-16 bg-slate-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* Contact info */}
-          <div className="space-y-6">
-            <div>
-              <h2 className="font-bold text-slate-800 mb-4">Get in Touch</h2>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3 text-sm text-slate-600">
-                  <Mail className="text-blue-600 mt-0.5 flex-shrink-0" size={16} />
-                  <div>
-                    <div className="font-medium text-slate-800">Email</div>
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-blue-700">{CONTACT_EMAIL}</a>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 text-sm text-slate-600">
-                  <Phone className="text-blue-600 mt-0.5 flex-shrink-0" size={16} />
-                  <div>
-                    <div className="font-medium text-slate-800">Phone</div>
-                    <a href={CONTACT_PHONE_HREF} className="hover:text-blue-700">{CONTACT_PHONE}</a>
-                    <div className="text-xs text-slate-400">M–F, 8am–6pm ET</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
-              <Building2 className="text-blue-600 mb-3" size={20} />
-              <h3 className="font-semibold text-slate-800 mb-1 text-sm">Hospital / UR Teams</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                We offer 30-minute workflow demos tailored for case management directors and UR nurses. We can configure a pilot around your concurrent review process.
+        <div className="section-container relative z-10 text-center">
+          <div className="max-w-4xl mx-auto flex flex-col gap-10">
+            <div className="flex flex-col gap-6">
+              <h1 className="text-4xl md:text-[56px] font-sans font-extrabold text-[#1E293B] leading-tight tracking-tight font-sans">
+                {"Get in Touch with "}
+                <span className="text-primary">Medreview24UR</span>
+              </h1>
+              <p className="text-gray-500 text-lg md:text-xl font-sans max-w-2xl mx-auto font-medium leading-relaxed">
+                {
+                  "We're here to help you simplify medical reviews and transform your healthcare workflow with intelligent technology."
+                }
               </p>
             </div>
-
-            <div className="bg-slate-100 border border-slate-200 rounded-xl p-5">
-              <ShieldCheck className="text-slate-600 mb-3" size={20} />
-              <h3 className="font-semibold text-slate-800 mb-1 text-sm">Carrier / UM Departments</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                We work with UM medical directors and UM ops teams to configure the platform for your review volume and criteria framework. BAA available.
-              </p>
-            </div>
-          </div>
-
-          {/* Contact form */}
-          <div className="lg:col-span-2">
-            {submitted ? (
-              <div className="bg-white rounded-2xl border border-green-200 shadow p-12 text-center">
-                <CheckCircle className="mx-auto text-green-500 mb-4" size={48} />
-                <h2 className="text-xl font-bold text-slate-800 mb-2">Message Received</h2>
-                <p className="text-slate-500 text-sm">
-                  Thank you for reaching out. A member of our clinical operations team will be in touch within one business day.
-                </p>
+            <div className="flex flex-wrap justify-center gap-10 mt-4">
+              <div className="flex flex-col items-center gap-3 group cursor-pointer">
+                <div className="w-14 h-14 rounded-2xl bg-white shadow-xl border border-gray-200 shadow-blue-500/5 flex items-center justify-center text-gray-400 group-hover:text-[#3B82F6] group-hover:shadow-blue-500/10 transition-all duration-300 transform group-hover:-translate-y-1">
+                  <Mail size={24} className="text-primary" />
+                </div>
+                <span className="text-sm font-bold text-gray-400 font-sans font-semibold text-[#67717E] tracking-widest font-sans">
+                  Email Us
+                </span>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 shadow p-8 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-1.5">Full Name *</label>
-                    <input
-                      id="name"
-                      required
-                      type="text"
-                      value={form.name}
-                      onChange={set("name")}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Jane Smith, RN CCM"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">Work Email *</label>
-                    <input
-                      id="email"
-                      required
-                      type="email"
-                      value={form.email}
-                      onChange={set("email")}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="you@hospital.org"
-                    />
-                  </div>
+              <div className="flex flex-col items-center gap-3 group cursor-pointer">
+                <div className="w-14 h-14 rounded-2xl bg-white shadow-xl border border-gray-200 shadow-blue-500/5 flex items-center justify-center text-gray-400 group-hover:text-[#3B82F6] group-hover:shadow-blue-500/10 transition-all duration-300 transform group-hover:-translate-y-1">
+                  <Headphones size={24} className="text-primary" />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="organization" className="block text-sm font-medium text-slate-700 mb-1.5">Organization *</label>
-                    <input
-                      id="organization"
-                      required
-                      type="text"
-                      value={form.organization}
-                      onChange={set("organization")}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Metro General Hospital"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="role" className="block text-sm font-medium text-slate-700 mb-1.5">Role / Title</label>
-                    <input
-                      id="role"
-                      type="text"
-                      value={form.role}
-                      onChange={set("role")}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Case Management Director"
-                    />
-                  </div>
+                <span className="text-sm font-bold text-gray-400 font-sans font-semibold text-[#67717E] tracking-widest font-sans">
+                  Support
+                </span>
+              </div>
+              <div className="flex flex-col items-center gap-3 group cursor-pointer">
+                <div className="w-14 h-14 rounded-2xl bg-white shadow-xl border border-gray-200 shadow-blue-500/5 flex items-center justify-center text-gray-400 group-hover:text-[#3B82F6] group-hover:shadow-blue-500/10 transition-all duration-300 transform group-hover:-translate-y-1">
+                  <MessageSquare size={24} className="text-primary" />
                 </div>
-                <div>
-                  <label htmlFor="inquiryType" className="block text-sm font-medium text-slate-700 mb-1.5">Inquiry Type *</label>
-                  <select
-                      id="inquiryType"
-                    required
-                    value={form.inquiryType}
-                    onChange={set("inquiryType")}
-                    className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                  >
-                    {(Object.entries(inquiryLabels) as [InquiryType, string][]).map(([v, l]) => (
-                      <option key={v} value={v}>{l}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-slate-700 mb-1.5">Message</label>
-                  <textarea
-                      id="message"
-                    rows={5}
-                    value={form.message}
-                    onChange={set("message")}
-                    className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                    placeholder="Tell us about your UM review volume, current workflow, or specific questions…"
-                    maxLength={5000}
-                  />
-                  <p className="text-xs text-slate-500 mt-1.5">Please don&rsquo;t include patient information.</p>
-                </div>
-                {error && (
-                  <p role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">
-                    {error}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-70 text-white font-semibold rounded-lg flex items-center justify-center gap-2 text-sm transition-colors"
-                >
-                  {loading ? (
-                    <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    <Send size={15} />
-                  )}
-                  {loading ? "Sending…" : "Send Message"}
-                </button>
-                <p className="text-xs text-slate-400 text-center">
-                  We typically respond within one business day. For urgent support, email {CONTACT_EMAIL} directly.
-                </p>
-              </form>
-            )}
+                <span className="text-sm font-bold text-gray-400 font-sans font-semibold text-[#67717E] tracking-widest font-sans">
+                  Live Chat
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+
+      <ContactSection title="Send us a message" subtitle="Fill in the form and we'll respond promptly." />
+      <section className="bg-white">
+        <div className="section-container text-center">
+          <div className="mb-8 text-center">
+            <p className="text-sm font-bold uppercase text-primary mb-3">QUICK ACTIONS</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-[#1E293B] mb-4 leading-tight">
+              How Can We Help?
+            </h2>
+            <p className="text-[#666666] text-sm md:text-base max-w-4xl mx-auto leading-relaxed">
+              {"Choose the option that best fits your needs and we'll connect you with the right team."}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="bg-primary rounded-3xl p-10 flex flex-col items-start text-left gap-8 text-white shadow-2xl shadow-blue-500/10 transform transition-transform duration-300 hover:-translate-y-2 group">
+              <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center text-primary shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <Calendar size={28} />
+              </div>
+              <div className="flex flex-col gap-4">
+                <h3 className="text-2xl font-bold font-sans">Request a Demo</h3>
+                <p className="text-white/90 text-[15px] leading-relaxed font-sans font-medium">
+                  See medreview24UR in action with a personalized walkthrough tailored to your workflow.
+                </p>
+              </div>
+              <Link
+                href="#message"
+                className="w-fit mt-auto py-3 px-6 rounded-xl border border-white/50 font-bold hover:bg-white hover:text-primary transition-all duration-300 flex items-center justify-center gap-2 group/btn group-hover:border-white"
+              >
+                Book a Demo
+                <ArrowRight size={18} className="group-hover/btn:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+            <div className="bg-[#B6162D] rounded-3xl p-10 flex flex-col items-start text-left gap-8 text-white shadow-2xl shadow-red-500/10 transform transition-transform duration-300 hover:-translate-y-2 group">
+              <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center text-[#B6162D] shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <DollarSign size={28} />
+              </div>
+              <div className="flex flex-col gap-4">
+                <h3 className="text-2xl font-bold font-sans">Sales Inquiry</h3>
+                <p className="text-white/90 text-[15px] leading-relaxed font-sans font-medium">
+                  {"Get custom pricing and learn how medreview24UR fits your organization's needs."}
+                </p>
+              </div>
+              <Link
+                href="#message"
+                className="w-fit mt-auto py-3 px-6 rounded-xl border border-white/50 font-bold hover:bg-white hover:text-[#B6162D] transition-all duration-300 flex items-center justify-center gap-2 group/btn group-hover:border-white"
+              >
+                Talk to Sales
+                <ArrowRight size={18} className="group-hover/btn:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+            <div className="bg-primary rounded-3xl p-10 flex flex-col items-start text-left gap-8 text-white shadow-2xl shadow-blue-500/10 transform transition-transform duration-300 hover:-translate-y-2 group">
+              <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center text-primary shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <LifeBuoy size={28} />
+              </div>
+              <div className="flex flex-col gap-4">
+                <h3 className="text-2xl font-bold font-sans">Customer Support</h3>
+                <p className="text-white/90 text-[15px] leading-relaxed font-sans font-medium">
+                  Need help? Our expert support team is ready to assist you.
+                </p>
+              </div>
+              <Link
+                href="#message"
+                className="w-fit mt-auto py-3 px-6 rounded-xl border border-white/50 font-bold hover:bg-white hover:text-primary transition-all duration-300 flex items-center justify-center gap-2 group/btn group-hover:border-white"
+              >
+                Get Support
+                <ArrowRight size={18} className="group-hover/btn:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <FaqSection items={faqs} />
     </>
   );
 }
