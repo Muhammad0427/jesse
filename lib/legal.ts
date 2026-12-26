@@ -9,7 +9,7 @@ export const privacyPolicy: LegalSection[] = [
     heading: "",
     paragraphs: [
       "Last Updated: May 21, 2026",
-      "We are dedicated to safeguarding your privacy, confidentiality and security with us at MedReview24UR. This Privacy Policy is designed to provide you with information about how we collect, use, store and protect information from the use of our Website, medical record review software, and medical workflow automation services. In using our platform you agree to our practices as described in this policy."
+      "We are dedicated to safeguarding your privacy, confidentiality and security with us at MedReview24. This Privacy Policy is designed to provide you with information about how we collect, use, store and protect information from the use of our Website, medical record review software, and medical workflow automation services. In using our platform you agree to our practices as described in this policy."
     ]
   },
   {
@@ -22,7 +22,7 @@ export const privacyPolicy: LegalSection[] = [
   {
     heading: "2. How We Use Your Information",
     paragraphs: [
-      "The information collected by MedReview24UR is used to operate and improve our services, respond to inquiries, provide customer support, process requests, and enhance user experience. We may also use information to analyze website performance, improve workflow automation tools, communicate service updates, send newsletters, or share relevant product information. Information may also support compliance monitoring, system security, operational analytics, and internal business activities necessary to maintain scalable healthcare utilization review and medical documentation processes."
+      "The information collected by MedReview24 is used to operate and improve our services, respond to inquiries, provide customer support, process requests, and enhance user experience. We may also use information to analyze website performance, improve workflow automation tools, communicate service updates, send newsletters, or share relevant product information. Information may also support compliance monitoring, system security, operational analytics, and internal business activities necessary to maintain scalable healthcare utilization review and medical documentation processes."
     ]
   },
   {
@@ -35,7 +35,7 @@ export const privacyPolicy: LegalSection[] = [
   {
     heading: "4. Data Sharing and Third-Party Services",
     paragraphs: [
-      "We do not sell personal information to third parties. Information is shared with only trusted service providers, contractors, hosting partners, analytics providers or business tools which are used to run our businesses. These third parties will be bound to confidentiality and must have information only for the purposes of the business for which it has been provided. Under specific circumstances, information may be released in accordance with legal requirements, regulatory requirements, legal proceedings, fraud prevention, security investigations or to protect the rights, safety and operations of MedReview24UR and its users."
+      "We do not sell personal information to third parties. Information is shared with only trusted service providers, contractors, hosting partners, analytics providers or business tools which are used to run our businesses. These third parties will be bound to confidentiality and must have information only for the purposes of the business for which it has been provided. Under specific circumstances, information may be released in accordance with legal requirements, regulatory requirements, legal proceedings, fraud prevention, security investigations or to protect the rights, safety and operations of MedReview24 and its users."
     ]
   },
   {
@@ -62,7 +62,7 @@ export const privacyPolicy: LegalSection[] = [
   {
     heading: "8. Changes to This Privacy Policy",
     paragraphs: [
-      "We reserve the right to update or modify this Privacy Policy at any time to reflect changes in legal requirements, technologies, operational practices, or service offerings. New versions of the policy will be made available on this page with the new effective date. If you continue to use our website or services after the changes are made, you agree to the updated policy. Users are asked to check this Privacy Policy regularly to stay up to date on how MedReview24UR collects, uses, and protects information."
+      "We reserve the right to update or modify this Privacy Policy at any time to reflect changes in legal requirements, technologies, operational practices, or service offerings. New versions of the policy will be made available on this page with the new effective date. If you continue to use our website or services after the changes are made, you agree to the updated policy. Users are asked to check this Privacy Policy regularly to stay up to date on how MedReview24 collects, uses, and protects information."
     ]
   },
   {
@@ -71,7 +71,7 @@ export const privacyPolicy: LegalSection[] = [
       "If you have questions, concerns, or requests related to this Privacy Policy or the handling of your information, you may contact our team through the communication channels listed on our website. We are committed to maintaining transparency and responding to privacy-related inquiries in a timely and professional manner.",
       "Email: support@medreview24.com",
       "Phone: +1 (313) 624-5663",
-      "Website: MedReview24UR"
+      "Website: MedReview24"
     ]
   }
 ];

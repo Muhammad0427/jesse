@@ -749,7 +749,7 @@ export default function InsuranceCompaniesPage() {
               </div>
               <h3 className="text-xl font-bold flex items-center gap-3 mb-8 text-primary">
                 <CircleCheck size={24} />
-                MedReview24UR AI Review
+                MedReview24 AI Review
               </h3>
               <div className="space-y-6">
                 <div className="flex gap-4 items-start">

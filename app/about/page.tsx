@@ -18,9 +18,9 @@ import ContactSection from "../components/ContactSection";
 import FaqSection from "../components/FaqSection";
 
 export const metadata: Metadata = {
-  title: { absolute: "Smarter AI Healthcare Decision System - About MedReview24UR" },
+  title: { absolute: "Smarter AI Healthcare Decision System - About MedReview24" },
   description:
-    "MedReview24UR is a platform providing AI record review software for hospitals and insurers, automating clinical reviews and improving decision speed.",
+    "MedReview24 is a platform providing AI record review software for hospitals and insurers, automating clinical reviews and improving decision speed.",
   alternates: { canonical: "/about" },
 };
 
@@ -79,11 +79,11 @@ export default function AboutPage() {
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] font-bold md:font-extrabold text-[#1E293B] mb-6 tracking-tight leading-tight">
                 {"Smarter Healthcare Decisions "}
                 <br className="hidden md:block" />
-                <span className="text-primary">with Medreview24UR</span>
+                <span className="text-primary">with MedReview24</span>
               </h1>
               <p className="text-base sm:text-lg md:text-xl text-black mb-3 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
                 Utilization management can no longer be maintained as the manual clinical reviews are slowing
-                down decision-making and burdening healthcare teams. MedReview24UR automates this process
+                down decision-making and burdening healthcare teams. MedReview24 automates this process
                 using AI, which can analyze complicated medical data in real-time.
               </p>
               <p className="text-base sm:text-lg md:text-xl text-black mb-3 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
@@ -120,7 +120,7 @@ export default function AboutPage() {
             </div>
             <p className="text-gray-600 text-lg md:text-xl leading-relaxed mt-10 mb-16">
               <Link href="/" className="text-[#3B82F6] hover:underline font-medium">
-                MedReview24UR
+                MedReview24
               </Link>{" "}
               is a technology company dedicated to revolutionising utilization management for hospitals and
               insurers. We provide AI-powered clinical review products to streamline medical information and
@@ -378,7 +378,7 @@ export default function AboutPage() {
               Our Innovation-Driven Commitments
             </h2>
             <p className="text-[#666666] text-sm md:text-base max-w-4xl mx-auto leading-relaxed">
-              The principles that guide everything we build at MedReview24UR.
+              The principles that guide everything we build at MedReview24.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
