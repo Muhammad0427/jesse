@@ -2,6 +2,8 @@ import { errorResponse, requireSession } from "@/lib/server/auth";
 
 export const maxDuration = 60;
 
+const MAX_NOTE_LENGTH = 500_000;
+
 export async function POST(request: Request) {
   const session = requireSession(request);
   if (session instanceof Response) return session;
@@ -11,6 +13,9 @@ export async function POST(request: Request) {
   const reviewType = body?.reviewType;
   if (typeof note !== "string" || typeof reviewType !== "string" || !note || !reviewType) {
     return errorResponse(400, "Missing note or reviewType");
+  }
+  if (note.length > MAX_NOTE_LENGTH) {
+    return errorResponse(400, "This documentation is too long to review at once. Keep the most relevant pages and try again.");
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
