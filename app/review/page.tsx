@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loadSession, clearSession, getRemainingMs, getToken } from "@/lib/auth";
+import { ACCEPTED_FILES, DocumentError, readDocument } from "@/lib/readDocument";
 import { PhiField } from "@/app/components/PhiField";
 import {
   Upload, Sparkles, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Info, Loader2, Download, FileText
@@ -214,6 +215,8 @@ export default function ReviewPage() {
   const [checklistDone, setChecklistDone] = useState<Record<number, boolean>>({});
   const [showChecklist, setShowChecklist] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const [uploads, setUploads] = useState<{ name: string; ok: boolean; message: string }[]>([]);
 
   useEffect(() => {
     if (!loadSession()) { router.push("/login"); return; }
@@ -259,6 +262,22 @@ export default function ReviewPage() {
   };
 
   const loadSample = () => setNote(SAMPLE_NOTE);
+
+  const handleFiles = async (files: File[]) => {
+    setReading(true);
+    setUploads([]);
+    for (const file of files) {
+      try {
+        const { text, warning } = await readDocument(file);
+        setNote((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text));
+        setUploads((prev) => [...prev, { name: file.name, ok: !warning, message: warning ?? "Added" }]);
+      } catch (err) {
+        const message = err instanceof DocumentError ? err.message : "This file could not be read.";
+        setUploads((prev) => [...prev, { name: file.name, ok: false, message }]);
+      }
+    }
+    setReading(false);
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -325,17 +344,49 @@ export default function ReviewPage() {
               <span className="text-xs text-slate-400">
                 {note.length.toLocaleString()} characters
               </span>
-              <label className="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer hover:text-blue-600">
-                <Upload size={13} />
-                Upload file
-                <input type="file" className="hidden" accept=".txt,.pdf,.docx" />
+              <label
+                className={`flex items-center gap-1.5 text-sm font-semibold text-blue-700 border border-blue-200 rounded-lg px-3 py-1.5 focus-within:ring-2 focus-within:ring-blue-500 ${
+                  reading ? "opacity-60" : "cursor-pointer hover:bg-blue-50"
+                }`}
+              >
+                {reading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                {reading ? "Reading…" : "Upload Word or PDF"}
+                <input
+                  type="file"
+                  multiple
+                  className="sr-only"
+                  accept={ACCEPTED_FILES}
+                  disabled={reading}
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files ?? []);
+                    e.target.value = ""; // Lets the same file be chosen again.
+                    if (files.length) handleFiles(files);
+                  }}
+                />
               </label>
             </div>
+            {uploads.length > 0 && (
+              <ul role="status" className="px-4 py-3 border-t border-slate-100 space-y-2">
+                {uploads.map((u, n) => (
+                  <li key={n} className={`flex items-start gap-2 text-xs ${u.ok ? "text-green-700" : "text-amber-800"}`}>
+                    {u.ok ? (
+                      <CheckCircle size={14} className="flex-shrink-0 mt-px" />
+                    ) : (
+                      <AlertTriangle size={14} className="flex-shrink-0 mt-px" />
+                    )}
+                    <span className="min-w-0 break-words">
+                      <strong>{u.name}</strong>: {u.message}
+                    </span>
+                  </li>
+                ))}
+                <li className="text-xs text-slate-500">Check the text above against your document before generating.</li>
+              </ul>
+            )}
           </div>
 
           <button
             onClick={handleAnalyze}
-            disabled={!note.trim() || loading}
+            disabled={!note.trim() || loading || reading}
             className="w-full py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors shadow"
           >
             {loading ? (
@@ -360,7 +411,7 @@ export default function ReviewPage() {
               <div className="text-center text-slate-400">
                 <Sparkles size={32} className="mx-auto mb-3 opacity-40" />
                 <p className="text-sm font-medium">Determination support output will appear here</p>
-                <p className="text-xs mt-1">Paste a clinical note and click Generate</p>
+                <p className="text-xs mt-1">Paste or upload a clinical note and click Generate</p>
               </div>
             </div>
           )}

@@ -39,6 +39,7 @@ Signing in with `ADMIN_EMAIL` shows an admin dashboard with an **Add Client** bu
 - `GET /api/clients` and `POST /api/clients` (admin only) list and create client accounts.
 - `POST /api/clients/{id}/users` (admin only) adds another login to a client. Every login has its own email and password and shares the client's organization.
 - `POST /api/contact` (public, rate limited) stores messages from the contact and Get Started forms. `GET /api/contact` (admin only) lists them; the admin dashboard shows them under **Website Messages**.
+- `lib/readDocument.ts` reads PDF, Word (.docx) and text files for the review page in the browser, so the files are never uploaded. Scanned PDFs are not supported.
 - `POST /api/analyze` (any signed-in user) generates a review.
 
 ## Learn More
