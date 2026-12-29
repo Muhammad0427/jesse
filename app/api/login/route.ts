@@ -1,6 +1,8 @@
 import type { AuthUser } from "@/lib/auth";
 import {
+  type TokenPayload,
   SESSION_TIMEOUT_MS,
+  credentialId,
   errorResponse,
   getAdmin,
   signToken,
@@ -9,13 +11,15 @@ import {
 } from "@/lib/server/auth";
 import { StoreNotConfiguredError, findUser } from "@/lib/server/store";
 
-async function authenticate(email: string, password: string): Promise<AuthUser | null> {
+async function authenticate(email: string, password: string): Promise<{ user: AuthUser; credential?: string } | null> {
   const admin = getAdmin();
   if (admin && email === admin.user.email) {
-    return verifyAdminPassword(password, admin.password) ? admin.user : null;
+    return verifyAdminPassword(password, admin.password) ? { user: admin.user } : null;
   }
   const match = await findUser(email);
-  return match && verifyPassword(password, match.passwordHash) ? match.user : null;
+  return match && verifyPassword(password, match.passwordHash)
+    ? { user: match.user, credential: credentialId(match.passwordHash) }
+    : null;
 }
 
 export async function POST(request: Request) {
@@ -28,11 +32,13 @@ export async function POST(request: Request) {
   }
 
   try {
-    const user = await authenticate(body.email.trim().toLowerCase(), body.password);
-    if (!user) return errorResponse(401, "Invalid email or password. Please try again.");
+    const match = await authenticate(body.email.trim().toLowerCase(), body.password);
+    if (!match) return errorResponse(401, "Invalid email or password. Please try again.");
 
     const expiresAt = Date.now() + SESSION_TIMEOUT_MS;
-    const token = signToken({ email: user.email, role: user.role, exp: expiresAt }, secret);
+    const { user, credential } = match;
+    const payload: TokenPayload = { email: user.email, role: user.role, exp: expiresAt, credential };
+    const token = signToken(payload, secret);
     return Response.json({ user, token, expiresAt });
   } catch (err) {
     console.error("login error:", err);

@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import type { AuthUser, UserRole } from "@/lib/auth";
+import { findUser } from "@/lib/server/store";
 
 export const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 const MIN_ADMIN_PASSWORD_LENGTH = 12;
@@ -8,6 +9,13 @@ export interface TokenPayload {
   email: string;
   role: UserRole;
   exp: number;
+  /** Ties a client's session to their current password; the admin's has none. */
+  credential?: string;
+}
+
+/** Changes whenever the password is set, even to the same value, because each hash has its own salt. */
+export function credentialId(passwordHash: string): string {
+  return crypto.createHash("sha256").update(passwordHash).digest("base64url");
 }
 
 export function errorResponse(status: number, error: string) {
@@ -83,4 +91,19 @@ export function requireSession(request: Request, role?: UserRole): TokenPayload 
     return errorResponse(403, "You do not have permission to do that.");
   }
   return session;
+}
+
+/** Like requireSession, but also refuses a client login that was removed or had its password reset. */
+export async function requireActiveSession(request: Request): Promise<TokenPayload | Response> {
+  const session = requireSession(request);
+  if (session instanceof Response || session.role === "admin") return session;
+
+  try {
+    const match = await findUser(session.email);
+    if (match && session.credential === credentialId(match.passwordHash)) return session;
+    return errorResponse(401, "Unauthorized. Please sign in again.");
+  } catch (err) {
+    console.error("session check error:", err);
+    return errorResponse(500, "Could not check your login. Please try again.");
+  }
 }

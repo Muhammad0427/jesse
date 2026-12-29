@@ -35,6 +35,11 @@ async function redis<T>(...command: string[]): Promise<T> {
   return (await res.json()).result as T;
 }
 
+async function getAccount(email: string): Promise<Account | null> {
+  const raw = await redis<string | null>("HGET", ACCOUNTS_KEY, email);
+  return raw ? (JSON.parse(raw) as Account) : null;
+}
+
 /** Newest client first; each client's additional users oldest first. */
 export async function listClients(): Promise<ClientWithUsers[]> {
   const accounts = (await redis<string[]>("HVALS", ACCOUNTS_KEY)).map((raw) => JSON.parse(raw) as Account);
@@ -50,9 +55,9 @@ export async function listClients(): Promise<ClientWithUsers[]> {
 }
 
 export async function findUser(email: string): Promise<{ user: AuthUser; passwordHash: string } | null> {
-  const raw = await redis<string | null>("HGET", ACCOUNTS_KEY, email);
-  if (!raw) return null;
-  const { client, user, passwordHash } = JSON.parse(raw) as Account;
+  const account = await getAccount(email);
+  if (!account) return null;
+  const { client, user, passwordHash } = account;
   return {
     user: {
       email: user?.email ?? client.contactEmail,
@@ -86,6 +91,29 @@ export async function addClientUser(
   const account: Account = { client, user, passwordHash };
   const created = await redis<number>("HSETNX", ACCOUNTS_KEY, user.email, JSON.stringify(account));
   return created === 1 ? user : null;
+}
+
+/** Works for the primary contact and additional users; false if the client has no such login. */
+export async function setPassword(clientId: string, email: string, passwordHash: string): Promise<boolean> {
+  const account = await getAccount(email);
+  if (account?.client.id !== clientId) return false;
+  await redis("HSET", ACCOUNTS_KEY, email, JSON.stringify({ ...account, passwordHash }));
+  return true;
+}
+
+/** Removes an additional user. The primary contact's login is the client itself, so it is refused here. */
+export async function removeClientUser(clientId: string, email: string): Promise<boolean> {
+  const account = await getAccount(email);
+  if (!account?.user || account.client.id !== clientId) return false;
+  return (await redis<number>("HDEL", ACCOUNTS_KEY, email)) === 1;
+}
+
+/** Removes a client and every login it has. */
+export async function removeClient(id: string): Promise<boolean> {
+  const client = (await listClients()).find((c) => c.id === id);
+  if (!client) return false;
+  await redis("HDEL", ACCOUNTS_KEY, client.contactEmail, ...client.users.map((u) => u.email));
+  return true;
 }
 
 /** Counts an attempt against the hourly limits; false once a sender (or the whole form) is over. */
