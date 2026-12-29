@@ -38,6 +38,7 @@ Signing in with `ADMIN_EMAIL` shows an admin dashboard with an **Add Client** bu
 - `POST /api/login` signs in an admin or client.
 - `GET /api/clients` and `POST /api/clients` (admin only) list and create client accounts.
 - `POST /api/clients/{id}/users` (admin only) adds another login to a client. Every login has its own email and password and shares the client's organization.
+- `PATCH /api/clients/{id}/users` and `DELETE /api/clients/{id}/users` (admin only) reset a login's password or remove an additional user, named by `email` in the body. `DELETE /api/clients/{id}` removes a client and all its logins. Removed or reset logins can no longer generate reviews, even if they were signed in.
 - `POST /api/contact` (public, rate limited) stores messages from the contact and Get Started forms. `GET /api/contact` (admin only) lists them; the admin dashboard shows them under **Website Messages**.
 - `lib/readDocument.ts` reads PDF, Word (.docx) and text files for the review page in the browser, so the files are never uploaded. Scanned PDFs are not supported.
 - `POST /api/analyze` (any signed-in user) generates a review.

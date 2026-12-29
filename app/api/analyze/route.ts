@@ -1,11 +1,11 @@
-import { errorResponse, requireSession } from "@/lib/server/auth";
+import { errorResponse, requireActiveSession } from "@/lib/server/auth";
 
 export const maxDuration = 60;
 
 const MAX_NOTE_LENGTH = 500_000;
 
 export async function POST(request: Request) {
-  const session = requireSession(request);
+  const session = await requireActiveSession(request);
   if (session instanceof Response) return session;
 
   const body = await request.json().catch(() => null);

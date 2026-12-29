@@ -3,7 +3,19 @@ import { Fragment, useEffect, useState } from "react";
 import { AuthUser, getToken } from "@/lib/auth";
 import type { ClientUser, ClientWithUsers } from "@/lib/clients";
 import MessagesPanel from "./MessagesPanel";
-import { Plus, Building2, ShieldCheck, Loader2, AlertCircle, UserPlus, X } from "lucide-react";
+import { Plus, Building2, ShieldCheck, Loader2, AlertCircle, UserPlus, KeyRound, Trash2, CheckCircle, X, type LucideIcon } from "lucide-react";
+
+interface Login {
+  client: ClientWithUsers;
+  name: string;
+  email: string;
+}
+
+/** What the admin is about to remove: a whole client, or one of its additional users. */
+interface Removal {
+  client: ClientWithUsers;
+  user?: ClientUser;
+}
 
 export default function AdminDashboard({
   user,
@@ -17,6 +29,9 @@ export default function AdminDashboard({
   const [listError, setListError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [addingUserTo, setAddingUserTo] = useState<ClientWithUsers | null>(null);
+  const [resetting, setResetting] = useState<Login | null>(null);
+  const [removing, setRemoving] = useState<Removal | null>(null);
+  const [notice, setNotice] = useState("");
 
   async function loadClients() {
     setLoadingList(true);
@@ -78,6 +93,14 @@ export default function AdminDashboard({
         </p>
       </div>
 
+      <div role="status">
+        {notice && (
+          <p className="mb-6 bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg px-4 py-3 flex items-center gap-2">
+            <CheckCircle size={15} className="flex-shrink-0" /> {notice}
+          </p>
+        )}
+      </div>
+
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <h2 className="font-semibold text-slate-800">Client Organizations</h2>
@@ -129,14 +152,28 @@ export default function AdminDashboard({
                       <td className="px-6 py-4 text-slate-500">
                         {new Date(c.createdAt).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 text-right">
-                        <button
-                          onClick={() => setAddingUserTo(c)}
-                          aria-label={`Add user to ${c.organizationName}`}
-                          className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-blue-700 hover:text-blue-800"
-                        >
-                          <UserPlus size={14} /> Add user
-                        </button>
+                      <td className="px-6 py-4">
+                        <div className="flex justify-end gap-4">
+                          <RowAction
+                            icon={UserPlus}
+                            label="Add user"
+                            target={`to ${c.organizationName}`}
+                            onClick={() => setAddingUserTo(c)}
+                          />
+                          <RowAction
+                            icon={KeyRound}
+                            label="Reset password"
+                            target={`for ${c.contactName}`}
+                            onClick={() => setResetting({ client: c, name: c.contactName, email: c.contactEmail })}
+                          />
+                          <RowAction
+                            danger
+                            icon={Trash2}
+                            label="Remove client"
+                            target={c.organizationName}
+                            onClick={() => setRemoving({ client: c })}
+                          />
+                        </div>
                       </td>
                     </tr>
                     {c.users.map((u) => (
@@ -147,7 +184,23 @@ export default function AdminDashboard({
                         <td className="px-6 py-3 text-slate-500">
                           {new Date(u.createdAt).toLocaleDateString()}
                         </td>
-                        <td />
+                        <td className="px-6 py-3">
+                          <div className="flex justify-end gap-4">
+                            <RowAction
+                              icon={KeyRound}
+                              label="Reset password"
+                              target={`for ${u.name}`}
+                              onClick={() => setResetting({ client: c, name: u.name, email: u.email })}
+                            />
+                            <RowAction
+                              danger
+                              icon={Trash2}
+                              label="Remove user"
+                              target={u.name}
+                              onClick={() => setRemoving({ client: c, user: u })}
+                            />
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </Fragment>
@@ -182,6 +235,36 @@ export default function AdminDashboard({
           }}
         />
       )}
+
+      {resetting && (
+        <ResetPasswordModal
+          login={resetting}
+          onClose={() => setResetting(null)}
+          onReset={() => {
+            setNotice(`Password changed for ${resetting.name}. Their old password no longer works.`);
+            setResetting(null);
+          }}
+        />
+      )}
+
+      {removing && (
+        <RemoveModal
+          removal={removing}
+          onClose={() => setRemoving(null)}
+          onRemoved={() => {
+            const { client, user } = removing;
+            setClients((prev) =>
+              user
+                ? prev.map((c) =>
+                    c.id === client.id ? { ...c, users: c.users.filter((u) => u.email !== user.email) } : c,
+                  )
+                : prev.filter((c) => c.id !== client.id),
+            );
+            setNotice(`${user?.name ?? client.organizationName} was removed.`);
+            setRemoving(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -189,6 +272,33 @@ export default function AdminDashboard({
 const inputClass =
   "w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
 const labelClass = "block text-sm font-medium text-slate-700 mb-1.5";
+
+function RowAction({
+  icon: Icon,
+  label,
+  target,
+  danger,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  /** Completes the label for screen readers, e.g. "for Sarah Chen". */
+  target: string;
+  danger?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={`${label} ${target}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium ${
+        danger ? "text-red-600 hover:text-red-700" : "text-blue-700 hover:text-blue-800"
+      }`}
+    >
+      <Icon size={14} /> {label}
+    </button>
+  );
+}
 
 function AddClientModal({
   onClose,
@@ -207,7 +317,7 @@ function AddClientModal({
       submitLabel="Create client account"
       onClose={onClose}
       onSubmit={async ({ name, email, password }) => {
-        const data = await postAsAdmin("/api/clients", {
+        const data = await sendAsAdmin("POST", "/api/clients", {
           organizationName,
           orgType,
           contactName: name,
@@ -271,17 +381,91 @@ function AddUserModal({
       submitLabel="Add user"
       onClose={onClose}
       onSubmit={async (login) =>
-        onCreated((await postAsAdmin(`/api/clients/${client.id}/users`, login)).user)
+        onCreated((await sendAsAdmin("POST", `/api/clients/${client.id}/users`, login)).user)
       }
     />
   );
 }
 
-async function postAsAdmin(path: string, body: object) {
+function ResetPasswordModal({
+  login,
+  onClose,
+  onReset,
+}: {
+  login: Login;
+  onClose: () => void;
+  onReset: () => void;
+}) {
+  const [password, setPassword] = useState("");
+
+  return (
+    <FormModal
+      title={`Reset password for ${login.name}`}
+      submitLabel="Reset password"
+      submitIcon={KeyRound}
+      onClose={onClose}
+      onSubmit={async () => {
+        await sendAsAdmin("PATCH", `/api/clients/${login.client.id}/users`, { email: login.email, password });
+        onReset();
+      }}
+    >
+      <p className="text-sm text-slate-600 break-words">
+        This replaces the password for <strong>{login.email}</strong>. If they are signed in now, they will have to
+        sign in again.
+      </p>
+      <PasswordField label="New password" value={password} onChange={setPassword} />
+    </FormModal>
+  );
+}
+
+function RemoveModal({
+  removal: { client, user },
+  onClose,
+  onRemoved,
+}: {
+  removal: Removal;
+  onClose: () => void;
+  onRemoved: () => void;
+}) {
+  const logins = client.users.length + 1;
+
+  return (
+    <FormModal
+      danger
+      title={`Remove ${user?.name ?? client.organizationName}?`}
+      submitLabel={user ? "Remove user" : "Remove client"}
+      submitIcon={Trash2}
+      onClose={onClose}
+      onSubmit={async () => {
+        if (user) await sendAsAdmin("DELETE", `/api/clients/${client.id}/users`, { email: user.email });
+        else await sendAsAdmin("DELETE", `/api/clients/${client.id}`);
+        onRemoved();
+      }}
+    >
+      <p className="text-sm text-slate-600 break-words">
+        {user ? (
+          <>
+            <strong>{user.email}</strong> will no longer be able to sign in. Other people at{" "}
+            {client.organizationName} are not affected.
+          </>
+        ) : (
+          <>
+            This removes the organization and{" "}
+            <strong>{logins === 1 ? "its 1 login" : `all ${logins} of its logins`}</strong>. Nobody at{" "}
+            {client.organizationName} will be able to sign in.
+          </>
+        )}{" "}
+        This can&rsquo;t be undone.
+      </p>
+    </FormModal>
+  );
+}
+
+async function sendAsAdmin(method: "POST" | "PATCH" | "DELETE", path: string, body?: object) {
   const res = await fetch(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
-    body: JSON.stringify(body),
+    body: body && JSON.stringify(body),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
@@ -307,6 +491,99 @@ function LoginModal({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  return (
+    <FormModal
+      title={title}
+      submitLabel={submitLabel}
+      submitIcon={Plus}
+      onClose={onClose}
+      onSubmit={() => onSubmit({ name, email, password })}
+    >
+      {children}
+
+      <div>
+        <label htmlFor="login-name" className={labelClass}>
+          {nameLabel}
+        </label>
+        <input
+          id="login-name"
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputClass}
+          placeholder="Sarah Chen, RN CCM"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="login-email" className={labelClass}>
+          Email
+        </label>
+        <input
+          id="login-email"
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={inputClass}
+          placeholder="contact@hospital.org"
+        />
+      </div>
+
+      <PasswordField label="Temporary password" value={password} onChange={setPassword} />
+    </FormModal>
+  );
+}
+
+function PasswordField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor="login-password" className={labelClass}>
+        {label}
+      </label>
+      <input
+        id="login-password"
+        type="text"
+        required
+        minLength={8}
+        autoComplete="off"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputClass} font-mono`}
+        placeholder="At least 8 characters"
+      />
+      <p className="text-xs text-slate-400 mt-1">Share this with them securely. The app does not email it.</p>
+    </div>
+  );
+}
+
+/** Dialog that submits, shows what went wrong, and stays open until the caller closes it. */
+function FormModal({
+  title,
+  submitLabel,
+  submitIcon: SubmitIcon,
+  danger,
+  children,
+  onClose,
+  onSubmit,
+}: {
+  title: string;
+  submitLabel: string;
+  submitIcon: LucideIcon;
+  danger?: boolean;
+  children: React.ReactNode;
+  onClose: () => void;
+  onSubmit: () => Promise<void>;
+}) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -315,7 +592,7 @@ function LoginModal({
     setError("");
     setSubmitting(true);
     try {
-      await onSubmit({ name, email, password });
+      await onSubmit();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setSubmitting(false);
@@ -328,10 +605,13 @@ function LoginModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+        <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-slate-100">
           <h3 className="font-semibold text-slate-800">{title}</h3>
           <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-600">
             <X size={18} />
@@ -340,72 +620,29 @@ function LoginModal({
 
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
           {error && (
-            <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2.5 rounded-lg">
+            <div
+              role="alert"
+              className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2.5 rounded-lg"
+            >
               <AlertCircle size={14} className="flex-shrink-0" /> {error}
             </div>
           )}
 
           {children}
 
-          <div>
-            <label htmlFor="login-name" className={labelClass}>
-              {nameLabel}
-            </label>
-            <input
-              id="login-name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={inputClass}
-              placeholder="Sarah Chen, RN CCM"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="login-email" className={labelClass}>
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={inputClass}
-              placeholder="contact@hospital.org"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="login-password" className={labelClass}>
-              Temporary password
-            </label>
-            <input
-              id="login-password"
-              type="text"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={`${inputClass} font-mono`}
-              placeholder="At least 8 characters"
-            />
-            <p className="text-xs text-slate-400 mt-1">
-              Share this with them securely. The app does not email it.
-            </p>
-          </div>
-
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-70 text-white font-semibold rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
+            className={`w-full py-3 disabled:opacity-70 text-white font-semibold rounded-lg text-sm transition-colors flex items-center justify-center gap-2 ${
+              danger ? "bg-red-600 hover:bg-red-700" : "bg-blue-700 hover:bg-blue-800"
+            }`}
           >
             {submitting ? (
               <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             ) : (
-              <Plus size={15} />
+              <SubmitIcon size={15} />
             )}
-            {submitting ? "Creating…" : submitLabel}
+            {submitting ? "Saving…" : submitLabel}
           </button>
         </form>
       </div>
