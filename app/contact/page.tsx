@@ -136,7 +136,7 @@ export default function ContactPage() {
               <div className="flex flex-col gap-4">
                 <h3 className="text-2xl font-bold font-sans">Sales Inquiry</h3>
                 <p className="text-white/90 text-[15px] leading-relaxed font-sans font-medium">
-                  {"Get custom pricing and learn how MedReview24 fits your organization's needs."}
+                  {"Tell us what you need and learn how MedReview24 fits your organization."}
                 </p>
               </div>
               <Link
