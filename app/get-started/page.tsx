@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Building2, ShieldCheck, ArrowRight, ArrowLeft, CheckCircle, Send, Loader2, Sparkles,
+  Building2, ShieldCheck, ArrowRight, ArrowLeft, CheckCircle, Send, Loader2,
 } from "lucide-react";
 import { sendMessage } from "@/lib/messages";
 
@@ -40,35 +40,6 @@ const initialForm: FormData = {
   role: "",
 };
 
-function getRecommendation(form: FormData) {
-  if (form.orgType === "carrier") {
-    return {
-      tier: "Carrier / Payer UM",
-      price: "Custom — typically from $8,000/month",
-      blurb: "Carrier contracts are scoped to your review volume and reviewer seat count, with a BAA included.",
-    };
-  }
-  if (form.bedCount === "under150") {
-    return {
-      tier: "Community",
-      price: "$2,500/month",
-      blurb: "Unlimited inpatient, SNF, and LTAC reviews for a single UR team, up to 10 reviewer seats.",
-    };
-  }
-  if (form.bedCount === "150to400") {
-    return {
-      tier: "Health System",
-      price: "$5,000/month",
-      blurb: "Up to 25 reviewer seats, multi-facility reporting, and a BAA included — our most common tier.",
-    };
-  }
-  return {
-    tier: "Enterprise",
-    price: "Custom",
-    blurb: "Volume-based pricing across facilities with unlimited seats and dedicated implementation support.",
-  };
-}
-
 const BED_LABELS: Record<BedCount, string> = {
   under150: "Under 150 beds",
   "150to400": "150–400 beds",
@@ -86,7 +57,6 @@ function describeAnswers(form: FormData) {
   return [
     `Organization type: ${isCarrier ? "Carrier / Payer" : "Hospital / Health System"}`,
     `Size: ${size}`,
-    `Recommended plan: ${getRecommendation(form).tier}`,
     ...form.painPoints.map((point) => `Challenge: ${point}`),
   ].join("\n");
 }
@@ -138,7 +108,6 @@ export default function GetStartedPage() {
   };
 
   if (submitted) {
-    const rec = getRecommendation(form);
     return (
       <div className="min-h-[80vh] flex items-center justify-center bg-slate-50 px-4 py-16">
         <div className="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-xl p-8 sm:p-10 text-center">
@@ -148,30 +117,12 @@ export default function GetStartedPage() {
             A member of our clinical operations team will follow up at {form.email || "the email you provided"} within one business day.
           </p>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 text-left mb-8">
-            <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="text-blue-600" size={16} />
-              <span className="text-xs font-semibold text-blue-700 uppercase tracking-wide">Recommended for {form.organization || "your organization"}</span>
-            </div>
-            <h2 className="text-xl font-bold text-slate-800 mb-1">{rec.tier}</h2>
-            <p className="text-blue-700 font-semibold text-sm mb-3">{rec.price}</p>
-            <p className="text-sm text-slate-600 leading-relaxed">{rec.blurb}</p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/pricing"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-lg text-sm transition-colors"
-            >
-              See Full Pricing
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg text-sm transition-colors"
-            >
-              Talk to a Specialist <ArrowRight size={14} />
-            </Link>
-          </div>
+          <Link
+            href="/contact"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg text-sm transition-colors"
+          >
+            Talk to a Specialist <ArrowRight size={14} />
+          </Link>
         </div>
       </div>
     );
@@ -181,8 +132,8 @@ export default function GetStartedPage() {
     <div className="min-h-[80vh] bg-slate-50 px-4 py-16">
       <div className="max-w-xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Find Your Medreview24 Plan</h1>
-          <p className="text-slate-500 text-sm">Answer a few questions and we&rsquo;ll recommend a tier and connect you with our team.</p>
+          <h1 className="text-3xl font-bold text-slate-800 mb-2">Get Started with MedReview24</h1>
+          <p className="text-slate-500 text-sm">Answer a few questions and we&rsquo;ll connect you with our team.</p>
         </div>
 
         {/* Progress */}
@@ -197,7 +148,7 @@ export default function GetStartedPage() {
           {step === 1 && (
             <div>
               <h2 className="font-semibold text-slate-800 text-lg mb-1">Which best describes you?</h2>
-              <p className="text-sm text-slate-500 mb-6">This helps us tailor the review workflow and pricing to your team.</p>
+              <p className="text-sm text-slate-500 mb-6">This helps us tailor the review workflow to your team.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   onClick={() => set("orgType", "hospital")}
@@ -227,7 +178,7 @@ export default function GetStartedPage() {
           {step === 2 && form.orgType === "hospital" && (
             <div>
               <h2 className="font-semibold text-slate-800 text-lg mb-1">How large is your facility?</h2>
-              <p className="text-sm text-slate-500 mb-6">Pricing scales with facility size.</p>
+              <p className="text-sm text-slate-500 mb-6">This helps us plan the right setup for your team.</p>
               <div className="space-y-3">
                 {([
                   { value: "under150", label: "Under 150 beds", sub: "Community hospital" },
@@ -306,7 +257,7 @@ export default function GetStartedPage() {
           {/* Step 4: Contact info */}
           {step === 4 && (
             <form onSubmit={handleSubmit}>
-              <h2 className="font-semibold text-slate-800 text-lg mb-1">Where should we send your recommendation?</h2>
+              <h2 className="font-semibold text-slate-800 text-lg mb-1">How can we reach you?</h2>
               <p className="text-sm text-slate-500 mb-6">We&rsquo;ll follow up within one business day.</p>
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -360,7 +311,7 @@ export default function GetStartedPage() {
                 className="w-full mt-6 py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-70 text-white font-semibold rounded-lg flex items-center justify-center gap-2 text-sm transition-colors"
               >
                 {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-                {submitting ? "Submitting…" : "Get My Recommendation"}
+                {submitting ? "Submitting…" : "Send My Details"}
               </button>
             </form>
           )}

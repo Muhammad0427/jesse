@@ -38,11 +38,6 @@ const faqs = [
     answer:
       "AI summaries drastically cut down on manual work by filtering out pertinent clinical insights rapidly. However, they are best used to support human validation for accuracy and critical decision-making.",
   },
-  {
-    question: "What are some of the key considerations for the cost of AI healthcare automation platforms?",
-    answer:
-      "Prices vary based on data volume, integration complexity, customization, and feature requirements. Other considerations are compliance requirements, scalability, and automation between workflows.",
-  },
 ];
 
 export default function FeaturesPage() {

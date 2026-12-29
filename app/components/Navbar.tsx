@@ -34,7 +34,6 @@ export default function Navbar() {
     ? [
         { href: "/dashboard", label: "Dashboard" },
         { href: "/review", label: "New Review" },
-        { href: "/pricing", label: "Pricing" },
         { href: "/about", label: "About" },
         { href: "/contact", label: "Contact" },
       ]

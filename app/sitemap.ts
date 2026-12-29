@@ -8,7 +8,6 @@ const paths = [
   "/solution",
   "/for-hospital",
   "/insurance-companies",
-  "/pricing",
   "/get-started",
   "/contact",
   "/privacy-policy",
